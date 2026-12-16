@@ -100,7 +100,10 @@ public class LoadAmmoUI
 
     private void UpdateImage()
     {
-        if (_itemIcon.Sprite == null) return;
+        if (_itemIcon.Sprite == null)
+        {
+            return;
+        }
 
         _magImage.sprite = _itemIcon.Sprite;
         _magImage.SetNativeSize();
@@ -109,7 +112,10 @@ public class LoadAmmoUI
 
     private void UpdateTextValue(int count)
     {
-        if (_loadAmmoController.IsInventoryOpened) return;
+        if (_loadAmmoController.IsInventoryOpened)
+        {
+            return;
+        }
 
         _magValue.SetText(_loadAmmoController.GetMagAmmoCountByLevel());
     }
@@ -140,7 +146,10 @@ public class LoadAmmoUI
 #if DEBUG
         Object.Destroy(_loadUITransform.gameObject);
 #endif
-        if (_loadAmmoController is null) return;
+        if (_loadAmmoController is null)
+        {
+            return;
+        }
 
         _loadAmmoController.OnStartLoading -= HandleStart;
         _loadAmmoController.OnCloseInventoryLoading -= Show;

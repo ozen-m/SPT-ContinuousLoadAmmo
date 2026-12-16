@@ -23,7 +23,10 @@ public class InventoryScreenClosePatch : ModulePatch
     [PatchPrefix]
     protected static void Prefix(InventoryScreen __instance)
     {
-        if (!CommonUtils.InRaid) return;
+        if (!CommonUtils.InRaid)
+        {
+            return;
+        }
 
         if (__instance._inventoryController is Player.PlayerInventoryController playerInventoryController)
         {

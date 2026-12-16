@@ -23,8 +23,14 @@ public static class ProfileMagazinePresetStore
 
     public static MagPreset GetMagPreset(string caliber)
     {
-        if (!_profileLastMagPresets.TryGetValue(ProfileId, out var caliberLastPreset)) return null;
-        if (!caliberLastPreset.TryGetValue(caliber, out var presetId)) return null;
+        if (!_profileLastMagPresets.TryGetValue(ProfileId, out var caliberLastPreset))
+        {
+            return null;
+        }
+        if (!caliberLastPreset.TryGetValue(caliber, out var presetId))
+        {
+            return null;
+        }
 
         var magBuildsStorage = ClientAppUtils.GetClientApp().Session.MagBuildsStorage;
         return magBuildsStorage?.TryFindPresetById(presetId, out var preset) == true ? preset : null;
@@ -86,7 +92,8 @@ public static class ProfileMagazinePresetStore
 /// </summary>
 public class CaliberLastPreset(IntPtr pointer) : Il2CppSystem.Collections.Generic.Dictionary<string, MongoID>(pointer)
 {
-    public CaliberLastPreset() : this(ClassInjector.DerivedConstructorPointer<CaliberLastPreset>())
+    public CaliberLastPreset()
+        : this(ClassInjector.DerivedConstructorPointer<CaliberLastPreset>())
     {
         ClassInjector.DerivedConstructorBody(this);
         ClassInjector.InvokeBaseConstructor<Il2CppSystem.Collections.Generic.Dictionary<string, MongoID>>(this);
@@ -98,7 +105,8 @@ public class CaliberLastPreset(IntPtr pointer) : Il2CppSystem.Collections.Generi
 /// </summary>
 public class ProfileLastMagPresets(IntPtr pointer) : Il2CppSystem.Collections.Generic.Dictionary<string, CaliberLastPreset>(pointer)
 {
-    public ProfileLastMagPresets() : this(ClassInjector.DerivedConstructorPointer<ProfileLastMagPresets>())
+    public ProfileLastMagPresets()
+        : this(ClassInjector.DerivedConstructorPointer<ProfileLastMagPresets>())
     {
         ClassInjector.DerivedConstructorBody(this);
         ClassInjector.InvokeBaseConstructor<Il2CppSystem.Collections.Generic.Dictionary<string, CaliberLastPreset>>(this);

@@ -19,7 +19,10 @@ public class SetSubInteractionsPatch : ModulePatch
     [PatchPrefix]
     protected static bool Prefix(ref WindowContext __result)
     {
-        if (!CommonUtils.InRaid) return true;
+        if (!CommonUtils.InRaid)
+        {
+            return true;
+        }
 
         CommonUtils.DisplayNotification("Cannot create a new magazine preset while in-raid", ENotificationIconType.Alert, true);
         __result = null;

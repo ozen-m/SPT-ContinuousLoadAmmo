@@ -22,7 +22,10 @@ public static class CommonUtils
     {
         get
         {
-            if (field != null) return field;
+            if (field != null)
+            {
+                return field;
+            }
 
             field = Singleton<CommonUI>.Instance.EftBattleUIScreen.transform;
             return field;
@@ -34,7 +37,10 @@ public static class CommonUtils
         get
         {
             // Thanks Fika team/Lacyway!
-            if (field != null) return field;
+            if (field != null)
+            {
+                return field;
+            }
 
             var inputObj = GameObject.Find("___Input");
             if (inputObj == null)
@@ -54,9 +60,15 @@ public static class CommonUtils
     {
         foreach (var cartridge in magazine.Cartridges._items)
         {
-            if (cartridge is not Ammo cartridgeAmmo) continue;
+            if (cartridge is not Ammo cartridgeAmmo)
+            {
+                continue;
+            }
 
-            if (cartridgeAmmo.Caliber != ammoToLoad.Caliber) return true;
+            if (cartridgeAmmo.Caliber != ammoToLoad.Caliber)
+            {
+                return true;
+            }
         }
         return false;
     }
@@ -70,12 +82,15 @@ public static class CommonUtils
         List<TItem> preAllocatedList,
         Predicate<TItem> predicate = null,
         Predicate<ContainerCollection> goDeeperPredicate = null
-    ) where TItem : Item
+    )
+        where TItem : Item
     {
         foreach (var equipmentSlot in equipmentSlots)
         {
-            if (inventoryEquipment.GetSlot(equipmentSlot).ContainedItem is not ContainerCollection parentContainer
-                || (goDeeperPredicate is not null && !goDeeperPredicate(parentContainer)))
+            if (
+                inventoryEquipment.GetSlot(equipmentSlot).ContainedItem is not ContainerCollection parentContainer
+                || (goDeeperPredicate is not null && !goDeeperPredicate(parentContainer))
+            )
             {
                 continue;
             }
@@ -102,7 +117,8 @@ public static class CommonUtils
         List<TItem> preAllocatedList,
         Predicate<TItem> predicate = null,
         Predicate<ContainerCollection> goDeeperPredicate = null
-    ) where TItem : Item
+    )
+        where TItem : Item
     {
         foreach (var container in parentContainer.Containers)
         {

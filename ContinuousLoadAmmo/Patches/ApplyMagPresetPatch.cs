@@ -30,13 +30,13 @@ public class ApplyMagPresetPatch : ModulePatch
     {
         ProfileMagazinePresetStore.UpdateMagPreset(preset);
 
-        if (!CommonUtils.InRaid) return true;
+        if (!CommonUtils.InRaid)
+        {
+            return true;
+        }
 
         __result = System.Threading.Tasks.Task.FromResult(new Option()).ToIl2Cpp(); // Task only used by mag presets window, which we disable in-raid
-        OnApplyMagPreset?.Invoke(
-            preset,
-            magazines.ToManagedList()
-        );
+        OnApplyMagPreset?.Invoke(preset, magazines.ToManagedList());
         return false;
     }
 }

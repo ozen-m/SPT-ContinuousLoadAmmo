@@ -79,8 +79,7 @@ public class LoadAmmoController : IDisposable
             {
                 foreach (var currAmmo in reachableAmmo)
                 {
-                    if (currentMagazine.FirstRealAmmo() is not Ammo ammoInsideMag
-                        || ammoInsideMag.TemplateId != currAmmo.TemplateId)
+                    if (currentMagazine.FirstRealAmmo() is not Ammo ammoInsideMag || ammoInsideMag.TemplateId != currAmmo.TemplateId)
                     {
                         continue;
                     }
@@ -157,7 +156,10 @@ public class LoadAmmoController : IDisposable
                 (mag) => PlayerInventoryController.Examined(mag) && mag.Count != mag.MaxCount && mag.CheckCompatibility(ammo)
             );
         }
-        if (_reachableMagazinesScratch.Count <= 0) return false;
+        if (_reachableMagazinesScratch.Count <= 0)
+        {
+            return false;
+        }
 
         // Some magazines can have multiple calibers
         _reachableMagazinesScratch.RemoveAll(mag => mag.HasAmmoWithDifferentCaliber(ammo));
@@ -205,10 +207,14 @@ public class LoadAmmoController : IDisposable
             // Can be recursive
             GetReachableItems(reachableAmmo, (ammo) => PlayerInventoryController.Examined(ammo) && ammo.Caliber == ammoCaliber);
         }
-        if (reachableAmmo.Count <= 0) return false;
+        if (reachableAmmo.Count <= 0)
+        {
+            return false;
+        }
 
         // Sort penetration power highest to lowest, then stack count ascending
-        reachableAmmo.Sort((a, b) =>
+        reachableAmmo.Sort(
+            (a, b) =>
             {
                 var result = b.PenetrationPower.CompareTo(a.PenetrationPower);
                 if (result == 0)
@@ -235,10 +241,14 @@ public class LoadAmmoController : IDisposable
             (ammo) => PlayerInventoryController.Examined(ammo) && magazine.CheckCompatibility(ammo),
             ContainerPredicate
         );
-        if (allAmmo.Count <= 0) return false;
+        if (allAmmo.Count <= 0)
+        {
+            return false;
+        }
 
         // Sort penetration power highest to lowest, then stack count ascending
-        allAmmo.Sort((a, b) =>
+        allAmmo.Sort(
+            (a, b) =>
             {
                 var result = b.PenetrationPower.CompareTo(a.PenetrationPower);
                 if (result == 0)
@@ -408,7 +418,10 @@ public class LoadAmmoController : IDisposable
     /// </summary>
     private bool IsAtReachablePlace(Item item)
     {
-        if (item.CurrentAddress is null) return false;
+        if (item.CurrentAddress is null)
+        {
+            return false;
+        }
 
         _reachablePlaceItemScratch.Clear();
         GetReachableItems(_reachablePlaceItemScratch);
@@ -420,17 +433,21 @@ public class LoadAmmoController : IDisposable
     /// </summary>
     private bool IsAtReachablePlace(Item item, Item item2)
     {
-        if (item.CurrentAddress is null || item2.CurrentAddress is null) return false;
+        if (item.CurrentAddress is null || item2.CurrentAddress is null)
+        {
+            return false;
+        }
 
         _reachablePlaceItemScratch.Clear();
         GetReachableItems(_reachablePlaceItemScratch);
         return _reachablePlaceItemScratch.Contains(item)
-               && PlayerInventoryController.Examined(item)
-               && _reachablePlaceItemScratch.Contains(item2)
-               && PlayerInventoryController.Examined(item2);
+            && PlayerInventoryController.Examined(item)
+            && _reachablePlaceItemScratch.Contains(item2)
+            && PlayerInventoryController.Examined(item2);
     }
 
-    private void GetReachableItems<TItem>(System.Collections.Generic.List<TItem> preAllocatedList, Predicate<TItem> predicate = null) where TItem : Item
+    private void GetReachableItems<TItem>(List<TItem> preAllocatedList, Predicate<TItem> predicate = null)
+        where TItem : Item
     {
         PlayerInventoryController.Inventory.Equipment.GetAcceptableItemsNonAlloc(
             ReachableSlots,
@@ -446,13 +463,15 @@ public class LoadAmmoController : IDisposable
     private bool ContainerPredicate(ContainerCollection container)
     {
         return container is not IAmmoContainer
-               && (container is not SearchableItem searchable
-                   || PlayerInventoryController.SearchController.IsSearched(searchable));
+            && (container is not SearchableItem searchable || PlayerInventoryController.SearchController.IsSearched(searchable));
     }
 
     private void StopLoadingOnHandsChange(AbstractHandsController oldHands, AbstractHandsController newHands)
     {
-        if (!IsActive) return;
+        if (!IsActive)
+        {
+            return;
+        }
 
         if (newHands is not (null or EmptyHandsController))
         {
@@ -465,7 +484,8 @@ public class LoadAmmoController : IDisposable
         Dispose();
     }
 
-    private static Il2CppStructArray<EquipmentSlot> ReachableSlots => ContinuousLoadAmmo.ReachableOnly.Value ? _reachableOnly : _reachableAll;
+    private static Il2CppStructArray<EquipmentSlot> ReachableSlots =>
+        ContinuousLoadAmmo.ReachableOnly.Value ? _reachableOnly : _reachableAll;
 
     private static readonly Il2CppStructArray<EquipmentSlot> _reachableOnly = new[]
     {

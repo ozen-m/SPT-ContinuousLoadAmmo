@@ -45,7 +45,10 @@ public class MagazinePresetLoader : IDisposable
 
     public void CancelMagPresetLoading()
     {
-        if (!PresetLoaderIsActive) return;
+        if (!PresetLoaderIsActive)
+        {
+            return;
+        }
 
         _loadPresetCancellationSource.Cancel();
         _loadPresetCancellationSource.Dispose();
@@ -106,10 +109,16 @@ public class MagazinePresetLoader : IDisposable
                 {
                     token.ThrowIfCancellationRequested();
 
-                    if (bottom is null) continue;
+                    if (bottom is null)
+                    {
+                        continue;
+                    }
 
                     bottomCount = bottom.Count;
-                    if (magazine.Count >= bottom.Count) continue;
+                    if (magazine.Count >= bottom.Count)
+                    {
+                        continue;
+                    }
 
                     var toLoad = Mathf.Min(bottom.Count, bottom.Count - magazine.Count);
                     await TryLoadPresetStepAsync(availableAmmo, magazine, bottom, toLoad, token);
@@ -122,7 +131,10 @@ public class MagazinePresetLoader : IDisposable
                 var topCount = 0;
                 foreach (var top in preset.Top)
                 {
-                    if (top is not null) topCount += top.Count;
+                    if (top is not null)
+                    {
+                        topCount += top.Count;
+                    }
                 }
                 freeLoopSpace -= topCount;
 
@@ -131,7 +143,10 @@ public class MagazinePresetLoader : IDisposable
                     foreach (var loop in preset.Loop)
                     {
                         token.ThrowIfCancellationRequested();
-                        if (loop is null || freeLoopSpace <= 0) continue;
+                        if (loop is null || freeLoopSpace <= 0)
+                        {
+                            continue;
+                        }
 
                         var toLoad = (int)loop.Count;
                         if (toSkip > 0) // Resume loading from current count
@@ -158,7 +173,10 @@ public class MagazinePresetLoader : IDisposable
                 {
                     token.ThrowIfCancellationRequested();
 
-                    if (top is null) continue;
+                    if (top is null)
+                    {
+                        continue;
+                    }
 
                     var toLoad = Mathf.Min(top.Count, magazine.MaxCount - magazine.Count);
                     await TryLoadPresetStepAsync(availableAmmo, magazine, top, toLoad, token);
@@ -208,7 +226,10 @@ public class MagazinePresetLoader : IDisposable
     {
         foreach (var ammoItem in ammo)
         {
-            if (ammoItem.TemplateId != templateId || ammoItem.StackObjectsCount < count) continue;
+            if (ammoItem.TemplateId != templateId || ammoItem.StackObjectsCount < count)
+            {
+                continue;
+            }
 
             return ammoItem;
         }
@@ -220,7 +241,10 @@ public class MagazinePresetLoader : IDisposable
     {
         foreach (var ammoItem in ammo)
         {
-            if (ammoItem.StackObjectsCount <= 0) continue;
+            if (ammoItem.StackObjectsCount <= 0)
+            {
+                continue;
+            }
 
             return ammoItem;
         }

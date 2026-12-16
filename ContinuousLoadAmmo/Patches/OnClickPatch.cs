@@ -23,12 +23,17 @@ public class OnClickPatch : ModulePatch
     [PatchPrefix]
     protected static void Prefix(ItemView __instance, PointerEventData.InputButton button)
     {
-        if (!CommonUtils.InRaid || button != PointerEventData.InputButton.Left) return;
+        if (!CommonUtils.InRaid || button != PointerEventData.InputButton.Left)
+        {
+            return;
+        }
 
-        if (Input.GetKey(KeyCode.LeftControl) // Modifier control
+        if (
+            Input.GetKey(KeyCode.LeftControl) // Modifier control
             || Input.GetKey(KeyCode.RightControl)
             || Input.GetKey(KeyCode.LeftShift) // Modifier shift
-            || Input.GetKey(KeyCode.RightShift))
+            || Input.GetKey(KeyCode.RightShift)
+        )
         {
             return;
         }

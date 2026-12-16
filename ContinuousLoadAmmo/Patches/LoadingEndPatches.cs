@@ -30,8 +30,12 @@ public class LoadingEndPatches
     {
         var methods = new List<MethodBase>
         {
-            typeof(Player.PlayerInventoryController.LoadMagazineProcess).Method(nameof(Player.PlayerInventoryController.LoadMagazineProcess.Start)),
-            typeof(Player.PlayerInventoryController.UnloadMagazineProcess).Method(nameof(Player.PlayerInventoryController.UnloadMagazineProcess.Start)),
+            typeof(Player.PlayerInventoryController.LoadMagazineProcess).Method(
+                nameof(Player.PlayerInventoryController.LoadMagazineProcess.Start)
+            ),
+            typeof(Player.PlayerInventoryController.UnloadMagazineProcess).Method(
+                nameof(Player.PlayerInventoryController.UnloadMagazineProcess.Start)
+            ),
         };
 
         return methods;

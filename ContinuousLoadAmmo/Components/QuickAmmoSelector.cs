@@ -37,7 +37,10 @@ public class QuickAmmoSelector(IntPtr pointer) : InputNode(pointer)
         get => field;
         set
         {
-            if (value == field) return;
+            if (value == field)
+            {
+                return;
+            }
 
             HighlightIndex(field, value);
             field = value;
@@ -106,8 +109,7 @@ public class QuickAmmoSelector(IntPtr pointer) : InputNode(pointer)
             }
 
             // Select ammo
-            if (Input.GetKeyUp(ContinuousLoadAmmo.QuickLoadHotkey.Value.MainKey)
-                && command.IsCommand(ECommand.BeginSpecialInteracting)) // Only transferred from update to avoid duplicates
+            if (Input.GetKeyUp(ContinuousLoadAmmo.QuickLoadHotkey.Value.MainKey) && command.IsCommand(ECommand.BeginSpecialInteracting)) // Only transferred from update to avoid duplicates
             {
                 SetChosenAmmo(GetSelectedAmmo());
                 Close();
@@ -121,10 +123,14 @@ public class QuickAmmoSelector(IntPtr pointer) : InputNode(pointer)
             if (_loadAmmoControllerController.IsActive)
             {
                 // Cancel on shoot/alt shoot, or quick load key, if loading ammo outside inventory
-                if (command.IsCommand(ECommand.ToggleShooting)
+                if (
+                    command.IsCommand(ECommand.ToggleShooting)
                     || command.IsCommand(ECommand.ToggleAlternativeShooting)
-                    || (Input.GetKeyUp(ContinuousLoadAmmo.QuickLoadHotkey.Value.MainKey)
-                        && command.IsCommand(ECommand.BeginSpecialInteracting)))
+                    || (
+                        Input.GetKeyUp(ContinuousLoadAmmo.QuickLoadHotkey.Value.MainKey)
+                        && command.IsCommand(ECommand.BeginSpecialInteracting)
+                    )
+                )
                 {
                     _loadAmmoControllerController.StopLoading();
                     return ETranslateResult.Block;
@@ -133,16 +139,17 @@ public class QuickAmmoSelector(IntPtr pointer) : InputNode(pointer)
                 return ETranslateResult.Ignore;
             }
 
-            if (Input.GetKey(ContinuousLoadAmmo.QuickLoadHotkey.Value.MainKey)
-                && (command.IsCommand(ECommand.ScrollNext) || command.IsCommand(ECommand.ScrollPrevious)))
+            if (
+                Input.GetKey(ContinuousLoadAmmo.QuickLoadHotkey.Value.MainKey)
+                && (command.IsCommand(ECommand.ScrollNext) || command.IsCommand(ECommand.ScrollPrevious))
+            )
             {
                 _ = OpenAmmoSelectorAsync();
                 return ETranslateResult.Block;
             }
         }
 
-        if (Input.GetKeyUp(ContinuousLoadAmmo.QuickLoadHotkey.Value.MainKey)
-            && command.IsCommand(ECommand.BeginSpecialInteracting)) // Only transferred from update to avoid duplicates
+        if (Input.GetKeyUp(ContinuousLoadAmmo.QuickLoadHotkey.Value.MainKey) && command.IsCommand(ECommand.BeginSpecialInteracting)) // Only transferred from update to avoid duplicates
         {
             if (_loadAmmoControllerController.IsActive)
             {
@@ -167,9 +174,7 @@ public class QuickAmmoSelector(IntPtr pointer) : InputNode(pointer)
         return ETranslateResult.Ignore;
     }
 
-    public override void TranslateAxes(ref Il2CppStructArray<float> axes)
-    {
-    }
+    public override void TranslateAxes(ref Il2CppStructArray<float> axes) { }
 
     public override ECursorResult ShouldLockCursor()
     {

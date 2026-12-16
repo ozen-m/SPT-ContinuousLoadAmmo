@@ -14,13 +14,24 @@ public class PresetSubInteractionsPatch : ModulePatch
     }
 
     [PatchPrefix]
-    protected static bool Prefix(BaseInventoryItemContextInteractions __instance, EItemInfoButton parentInteraction, ISubInteractionsWrapper subInteractionsWrapper)
+    protected static bool Prefix(
+        BaseInventoryItemContextInteractions __instance,
+        EItemInfoButton parentInteraction,
+        ISubInteractionsWrapper subInteractionsWrapper
+    )
     {
-        if (!CommonUtils.InRaid || parentInteraction != EItemInfoButton.ApplyMagPreset) return true;
+        if (!CommonUtils.InRaid || parentInteraction != EItemInfoButton.ApplyMagPreset)
+        {
+            return true;
+        }
 
         var magPresetItemContext = InventorySelectableItemContext.CreateFromDefaultContext(__instance.ItemContext);
         var session = __instance.ItemUiContext.Session;
-        var magPresetItemInfoInteractions = new MagPresetContextInteractions(magPresetItemContext, session?.MagBuildsStorage, __instance.ItemUiContext);
+        var magPresetItemInfoInteractions = new MagPresetContextInteractions(
+            magPresetItemContext,
+            session?.MagBuildsStorage,
+            __instance.ItemUiContext
+        );
         subInteractionsWrapper.SetSubInteractions(magPresetItemInfoInteractions);
         return false;
     }

@@ -17,7 +17,10 @@ public class EnableContextPresetPatch : ModulePatch
     [PatchPrefix]
     protected static bool Prefix(ItemContextInteractionsSwitcher __instance, EItemInfoButton button, ref bool __result)
     {
-        if (!CommonUtils.InRaid || button != EItemInfoButton.ApplyMagPreset) return true;
+        if (!CommonUtils.InRaid || button != EItemInfoButton.ApplyMagPreset)
+        {
+            return true;
+        }
 
         __result = MagBuildsStorage.TryFindPresetSource(__instance._item).Succeeded;
         return false;

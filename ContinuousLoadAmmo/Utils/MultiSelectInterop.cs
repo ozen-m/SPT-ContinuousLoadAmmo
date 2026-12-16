@@ -19,10 +19,16 @@ internal static class MultiSelectInterop
     {
         get
         {
-            if (!Loaded()) return false;
+            if (!Loaded())
+            {
+                return false;
+            }
 
             var serializer = _loadUnloadSerializerGetter.Invoke();
-            if (serializer is null) return false;
+            if (serializer is null)
+            {
+                return false;
+            }
 
             return !_totalTaskField(serializer).Task.IsCompleted;
         }
@@ -32,7 +38,10 @@ internal static class MultiSelectInterop
 
     private static bool Loaded()
     {
-        if (_uiFixesLoaded.HasValue) return _uiFixesLoaded.Value;
+        if (_uiFixesLoaded.HasValue)
+        {
+            return _uiFixesLoaded.Value;
+        }
 
         var present = IL2CPPChainloader.Instance.Plugins.TryGetValue("com.tyfon.uifixes", out var pluginInfo);
         var correctVersion = present && pluginInfo.Metadata.Version >= _requiredVersion;
@@ -58,9 +67,7 @@ internal static class MultiSelectInterop
             }
             catch (Exception ex)
             {
-                L.Warning(
-                    $"UI Fixes {pluginInfo!.Metadata.Version} is present but something went wrong, interop will not work\n{ex}"
-                );
+                L.Warning($"UI Fixes {pluginInfo!.Metadata.Version} is present but something went wrong, interop will not work\n{ex}");
                 _uiFixesLoaded = false;
             }
         }
