@@ -353,6 +353,12 @@ public class LoadAmmoController : IDisposable
 
     private void LoadingEnd()
     {
+        // Check for active MultiSelect or preset loader
+        if (MultiSelectInterop.MultiSelectLoadSerializerIsActive || _magazinePresetLoader.PresetLoaderIsActive)
+        {
+            return;
+        }
+
         _ = SetPlayerStateAsync(false);
         ResetLoading();
         OnEndLoading?.Invoke();
@@ -375,12 +381,6 @@ public class LoadAmmoController : IDisposable
         {
             // Timing delay
             await Task.Delay(800);
-
-            // Check for active MultiSelect load/unload
-            if (MultiSelectInterop.MultiSelectLoadSerializerIsActive || _magazinePresetLoader.PresetLoaderIsActive)
-            {
-                return;
-            }
 
             if (_player.HandsIsEmpty)
             {
