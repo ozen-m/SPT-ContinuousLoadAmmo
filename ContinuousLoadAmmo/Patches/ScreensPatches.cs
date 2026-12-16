@@ -4,7 +4,7 @@ using EFT;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.Map;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace ContinuousLoadAmmo.Patches;
 
@@ -95,8 +95,17 @@ public static class ScreensPatches
             return typeof(InventoryPlayerModelWithStatsWindow).GetMethod(
                 nameof(InventoryPlayerModelWithStatsWindow.Show),
                 [
-                    typeof(IProfileDataContainer), typeof(int), typeof(EMemberCategory), typeof(ProfileStats), typeof(PlayerVisualRepresentation),
-                    typeof(InventoryController), typeof(bool),
+                    typeof(IPlayerProfileDataContainer),
+                    typeof(IEftSession),
+                    typeof(int),
+                    typeof(EMemberCategory),
+                    typeof(ProfileStats),
+                    typeof(PlayerVisualRepresentation),
+                    typeof(InventoryController),
+                    typeof(bool),
+                    typeof(string),
+                    typeof(bool),
+                    typeof(bool),
                 ]
             );
         }
@@ -156,7 +165,7 @@ public static class ScreensPatches
     }
 
     /// <summary>
-    /// MultiSelect patches StopProcesses to run MultiSelect.StopLoading.
+    /// UIFixes.MultiSelect patches StopProcesses to run MultiSelect.StopLoading.
     /// Even if StopProcesses is skipped, MultiSelect's patch still runs to call StopLoading
     /// </summary>
     [IgnoreAutoPatch]

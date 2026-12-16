@@ -7,6 +7,7 @@ using EFT.Communications;
 using EFT.InputSystem;
 using EFT.InventoryLogic;
 using EFT.UI;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 
 #pragma warning disable CS0618 // Type or member is obsolete
@@ -65,7 +66,7 @@ public static class CommonUtils
     /// </summary>
     public static void GetAcceptableItemsNonAlloc<TItem>(
         this InventoryEquipment inventoryEquipment,
-        EquipmentSlot[] equipmentSlots,
+        Il2CppStructArray<EquipmentSlot> equipmentSlots,
         List<TItem> preAllocatedList,
         Predicate<TItem> predicate = null,
         Predicate<ContainerCollection> goDeeperPredicate = null

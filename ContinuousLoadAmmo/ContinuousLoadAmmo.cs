@@ -18,23 +18,22 @@
 
 using BepInEx;
 using BepInEx.Configuration;
-using Comfort.Common;
+using BepInEx.Unity.IL2CPP;
+using BepInEx.Unity.IL2CPP.Configuration;
 using ContinuousLoadAmmo.Models;
 using ContinuousLoadAmmo.Patches;
 using ContinuousLoadAmmo.Utils;
-using EFT;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 
 namespace ContinuousLoadAmmo;
 
-[BepInPlugin("com.ozen.continuousloadammo", "Continuous Load Ammo", "1.2.0")]
+[BepInPlugin("com.ozen.continuousloadammo", "Continuous Load Ammo", "2.0.0")]
 [BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
-public class ContinuousLoadAmmo : BaseUnityPlugin
+public class ContinuousLoadAmmo : BasePlugin
 {
-    private PatchManager _patchManager;
-
     public static ConfigEntry<float> SpeedLimit { get; private set; }
     public static ConfigEntry<bool> ReachableOnly { get; private set; }
     public static ConfigEntry<bool> InventoryTabs { get; private set; }
@@ -43,9 +42,9 @@ public class ContinuousLoadAmmo : BaseUnityPlugin
     public static ConfigEntry<QuickLoadMode> QuickLoadMode { get; private set; }
     public static ConfigEntry<KeyboardShortcut> QuickLoadHotkey { get; private set; }
 
-    public void Awake()
+    public override void Load()
     {
-        L.SetLogger(Logger);
+        L.SetLogger(Log);
 
         SpeedLimit = Config.Bind(
             "General",
@@ -114,37 +113,16 @@ public class ContinuousLoadAmmo : BaseUnityPlugin
             )
         );
 
-        _patchManager = new PatchManager(this, true);
-        _patchManager.EnablePatches();
+        Il2CppInjection.RegisterAll(typeof(ContinuousLoadAmmo).Assembly, Log);
+        var patchManager = new PatchManager(this, true);
+        patchManager.EnablePatches();
         LoadingEndPatches.Enable();
 
         if (MultiSelectInterop.StopLoadingMethod is not null)
         {
-            new ScreensPatches.MultiSelectStopLoadingPatch().Enable();
+            patchManager.EnablePatch(new ScreensPatches.MultiSelectStopLoadingPatch());
         }
 
         ProfileMagazinePresetStore.LoadProfileLastPresets();
-
-#if DEBUG
-        if (Singleton<GameWorld>.Instance is { MainPlayer: { } player } gameWorld)
-        {
-            RegisterPlayerPatch.Postfix(gameWorld, player);
-        }
-#endif
     }
-
-#if DEBUG
-    public void OnDestroy()
-    {
-        _patchManager.DisablePatches();
-        LoadingEndPatches.Disable();
-
-        if (MultiSelectInterop.StopLoadingMethod is not null)
-        {
-            new ScreensPatches.MultiSelectStopLoadingPatch().Disable();
-        }
-
-        RegisterPlayerPatch.DisposeLoadAmmoController();
-    }
-#endif
 }

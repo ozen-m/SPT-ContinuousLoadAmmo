@@ -4,7 +4,7 @@ using ContinuousLoadAmmo.Utils;
 using EFT;
 using EFT.InventoryLogic;
 using EFT.UI;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace ContinuousLoadAmmo.Patches;
 
@@ -21,18 +21,18 @@ public class InventoryScreenClosePatch : ModulePatch
     /// UI, Patch to NOT stop loading ammo on close
     /// </summary>
     [PatchPrefix]
-    protected static void Prefix(ref InventoryController ____inventoryController)
+    protected static void Prefix(InventoryScreen __instance)
     {
         if (!CommonUtils.InRaid) return;
 
-        if (____inventoryController is Player.PlayerInventoryController playerInventoryController)
+        if (__instance._inventoryController is Player.PlayerInventoryController playerInventoryController)
         {
             // It looks like only Load/UnloadMagazine checks for process locked, this should be fine
             playerInventoryController.SetNextProcessLocked(false);
         }
 
         // Skip StopProcesses and SetNextProcessLocked(true) after prefix
-        ____inventoryController = null;
+        __instance._inventoryController = null;
 
         OnInventoryClose?.Invoke();
     }

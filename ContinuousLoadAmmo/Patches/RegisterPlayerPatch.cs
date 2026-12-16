@@ -3,7 +3,7 @@ using ContinuousLoadAmmo.Components;
 using ContinuousLoadAmmo.Controllers;
 using ContinuousLoadAmmo.Utils;
 using EFT;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace ContinuousLoadAmmo.Patches;
 

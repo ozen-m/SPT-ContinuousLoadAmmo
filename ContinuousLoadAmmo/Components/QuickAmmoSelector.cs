@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Comfort.Common;
@@ -10,12 +11,14 @@ using EFT.InputSystem;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.DragAndDrop;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using SPTushonka.Reflection.Il2Cpp;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace ContinuousLoadAmmo.Components;
 
-public class QuickAmmoSelector : InputNode
+public class QuickAmmoSelector(IntPtr pointer) : InputNode(pointer)
 {
     private readonly List<GridItemView> _ammoViews = [];
     private readonly List<Ammo> _ammoItems = [];
@@ -29,17 +32,15 @@ public class QuickAmmoSelector : InputNode
 
     public bool IsShown => _chosenAmmoTcs is not null;
 
-    private int _index;
-
     private int Index
     {
-        get => _index;
+        get => field;
         set
         {
-            if (value == _index) return;
+            if (value == field) return;
 
-            HighlightIndex(_index, value);
-            _index = value;
+            HighlightIndex(field, value);
+            field = value;
         }
     }
 
@@ -47,9 +48,9 @@ public class QuickAmmoSelector : InputNode
     {
         var gameObject = new GameObject(
             nameof(QuickAmmoSelector),
-            typeof(RectTransform),
-            typeof(HorizontalLayoutGroup),
-            typeof(QuickAmmoSelector)
+            typeof(RectTransform).ToIl2Cpp(),
+            typeof(HorizontalLayoutGroup).ToIl2Cpp(),
+            typeof(QuickAmmoSelector).ToIl2Cpp()
         );
         gameObject.transform.SetParent(parent);
 
@@ -166,7 +167,7 @@ public class QuickAmmoSelector : InputNode
         return ETranslateResult.Ignore;
     }
 
-    public override void TranslateAxes(ref float[] axes)
+    public override void TranslateAxes(ref Il2CppStructArray<float> axes)
     {
     }
 
@@ -209,7 +210,7 @@ public class QuickAmmoSelector : InputNode
     }
 
     [SuppressMessage("Usage", "VSTHRD003:Avoid awaiting foreign Tasks")]
-    private Task<Ammo> ShowAcceptableAmmoAsync(List<Ammo> foundAmmo, InventoryController inventoryController) // method_5
+    private Task<Ammo> ShowAcceptableAmmoAsync(List<Ammo> foundAmmo, InventoryController inventoryController)
     {
         foreach (var ammo in foundAmmo)
         {
@@ -230,8 +231,8 @@ public class QuickAmmoSelector : InputNode
         _cancelView.gameObject.SetActive(true);
         _cancelView.transform.SetAsLastSibling();
 
-        _index = 0;
-        HighlightIndex(_index, 0);
+        Index = 0;
+        HighlightIndex(Index, 0);
 
         SetChosenAmmo(null);
         _chosenAmmoTcs = new TaskCompletionSource<Ammo>();
@@ -246,14 +247,14 @@ public class QuickAmmoSelector : InputNode
 
     private Ammo GetSelectedAmmo()
     {
-        return _index == _ammoItems.Count
+        return Index == _ammoItems.Count
             ? null // Cancel/no option is selected
-            : _ammoItems[_index];
+            : _ammoItems[Index];
     }
 
     public void Close()
     {
-        HighlightAmmoView(_index, false);
+        HighlightAmmoView(Index, false);
         for (var i = _ammoViews.Count - 1; i >= 0; i--)
         {
             HighlightAmmoView(i, false);

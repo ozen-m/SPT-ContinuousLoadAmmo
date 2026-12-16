@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Reflection;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
+using Version = SemanticVersioning.Version;
 
 namespace ContinuousLoadAmmo.Utils;
 
@@ -33,7 +34,7 @@ internal static class MultiSelectInterop
     {
         if (_uiFixesLoaded.HasValue) return _uiFixesLoaded.Value;
 
-        var present = Chainloader.PluginInfos.TryGetValue("com.tyfon.uifixes", out var pluginInfo);
+        var present = IL2CPPChainloader.Instance.Plugins.TryGetValue("com.tyfon.uifixes", out var pluginInfo);
         var correctVersion = present && pluginInfo.Metadata.Version >= _requiredVersion;
         _uiFixesLoaded = present && correctVersion;
 

@@ -4,8 +4,9 @@ using System.IO;
 using System.Reflection;
 using EFT;
 using EFT.Builds;
+using Il2CppInterop.Runtime.Injection;
 using Newtonsoft.Json;
-using SPT.Reflection.Utils;
+using SPTushonka.Reflection.Utils;
 
 namespace ContinuousLoadAmmo.Utils;
 
@@ -81,11 +82,25 @@ public static class ProfileMagazinePresetStore
 }
 
 /// <summary>
-/// Key: ProfileId, Value: Key: Caliber, Value: Mag Preset ID
-/// </summary>
-public class ProfileLastMagPresets : Dictionary<string, CaliberLastPreset>;
-
-/// <summary>
 /// Key: Caliber, Value: Mag Preset ID
 /// </summary>
-public class CaliberLastPreset : Dictionary<string, MongoID>;
+public class CaliberLastPreset(IntPtr pointer) : Il2CppSystem.Collections.Generic.Dictionary<string, MongoID>(pointer)
+{
+    public CaliberLastPreset() : this(ClassInjector.DerivedConstructorPointer<CaliberLastPreset>())
+    {
+        ClassInjector.DerivedConstructorBody(this);
+        ClassInjector.InvokeBaseConstructor<Il2CppSystem.Collections.Generic.Dictionary<string, MongoID>>(this);
+    }
+}
+
+/// <summary>
+/// Key: ProfileId, Value: Key: Caliber, Value: Mag Preset ID
+/// </summary>
+public class ProfileLastMagPresets(IntPtr pointer) : Il2CppSystem.Collections.Generic.Dictionary<string, CaliberLastPreset>(pointer)
+{
+    public ProfileLastMagPresets() : this(ClassInjector.DerivedConstructorPointer<ProfileLastMagPresets>())
+    {
+        ClassInjector.DerivedConstructorBody(this);
+        ClassInjector.InvokeBaseConstructor<Il2CppSystem.Collections.Generic.Dictionary<string, CaliberLastPreset>>(this);
+    }
+}

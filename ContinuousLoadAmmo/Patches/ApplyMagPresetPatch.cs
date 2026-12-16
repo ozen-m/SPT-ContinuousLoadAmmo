@@ -1,14 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using ContinuousLoadAmmo.Utils;
 using Diz.LanguageExtensions;
 using EFT.Builds;
 using EFT.InventoryLogic;
 using EFT.UI;
-using SPT.Reflection.Patching;
+using Il2CppSystem.Threading.Tasks;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Patching;
 
 namespace ContinuousLoadAmmo.Patches;
 
@@ -23,9 +23,8 @@ public class ApplyMagPresetPatch : ModulePatch
 
     [PatchPrefix]
     protected static bool Prefix(
-        ItemUiContext __instance,
         MagPreset preset,
-        IReadOnlyCollection<Magazine> magazines,
+        Il2CppSystem.Collections.Generic.IReadOnlyCollection<Magazine> magazines,
         ref Task<Option> __result
     )
     {
@@ -33,10 +32,10 @@ public class ApplyMagPresetPatch : ModulePatch
 
         if (!CommonUtils.InRaid) return true;
 
-        __result = Task.FromResult(default(Option)); // Task only used by mag presets window, which we disable in-raid
+        __result = System.Threading.Tasks.Task.FromResult(new Option()).ToIl2Cpp(); // Task only used by mag presets window, which we disable in-raid
         OnApplyMagPreset?.Invoke(
             preset,
-            magazines as List<Magazine> ?? [.. magazines] /* Safeguard, all calls are lists */
+            magazines.ToManagedList()
         );
         return false;
     }

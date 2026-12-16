@@ -1,12 +1,11 @@
-﻿using System;
-using System.Threading;
-using ContinuousLoadAmmo.Utils;
+﻿using ContinuousLoadAmmo.Utils;
 using EFT.InventoryLogic;
 using EFT.UI.DragAndDrop;
-using HarmonyLib;
+using SPTushonka.Reflection.Il2Cpp;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Action = Il2CppSystem.Action;
 using Object = UnityEngine.Object;
 
 namespace ContinuousLoadAmmo.Controllers;
@@ -47,12 +46,12 @@ public class LoadAmmoUI
 
     private void PrepareGameObjects(Transform parent)
     {
-        GameObject loadAmmoObj = new(nameof(LoadAmmoUI), typeof(RectTransform));
+        GameObject loadAmmoObj = new(nameof(LoadAmmoUI), typeof(RectTransform).ToIl2Cpp());
         _loadUITransform = loadAmmoObj.transform;
         _loadUITransform.SetParent(parent);
         CommonUtils.SetUI(_loadUITransform);
 
-        GameObject imageObj = new(nameof(Image), typeof(RectTransform), typeof(Image));
+        GameObject imageObj = new(nameof(Image), typeof(RectTransform).ToIl2Cpp(), typeof(Image).ToIl2Cpp());
         imageObj.transform.SetParent(_loadUITransform);
         CommonUtils.SetUI(imageObj.transform, new Vector2(0f, -150f), new Vector3(0.25f, 0.25f, 0.25f));
         _magImage = imageObj.GetComponent<Image>();
@@ -80,8 +79,7 @@ public class LoadAmmoUI
 
     private void HandleStart(float oneAmmoDuration, int ammoTotal, int ammoDone)
     {
-        var cts = _itemViewLoadAmmoCtsField(_itemViewLoadAmmoComponent);
-        cts?.Dispose();
+        _itemViewLoadAmmoComponent._taskCancellation?.Dispose();
         _itemViewLoadAmmoComponent.Show(oneAmmoDuration, ammoTotal, ammoDone);
     }
 
@@ -120,8 +118,7 @@ public class LoadAmmoUI
     {
         if (_itemViewLoadAmmoComponent != null)
         {
-            var cts = _itemViewLoadAmmoCtsField(_itemViewLoadAmmoComponent);
-            cts?.Cancel();
+            _itemViewLoadAmmoComponent._taskCancellation?.Cancel();
             _itemViewLoadAmmoComponent.gameObject.SetActive(false);
         }
         if (_magImage != null)
@@ -153,7 +150,4 @@ public class LoadAmmoUI
         _loadAmmoController.OnDispose -= Dispose;
         _loadAmmoController = null;
     }
-
-    private static readonly AccessTools.FieldRef<ItemViewLoadAmmoComponent, CancellationTokenSource> _itemViewLoadAmmoCtsField =
-        AccessTools.FieldRefAccess<ItemViewLoadAmmoComponent, CancellationTokenSource>("_taskCancellation");
 }

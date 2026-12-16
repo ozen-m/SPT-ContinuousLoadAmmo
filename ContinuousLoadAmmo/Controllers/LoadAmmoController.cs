@@ -8,6 +8,7 @@ using ContinuousLoadAmmo.Utils;
 using EFT;
 using EFT.Communications;
 using EFT.InventoryLogic;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 using static EFT.Player;
 
@@ -138,13 +139,15 @@ public class LoadAmmoController : IDisposable
         _reachableMagazinesScratch.Clear();
         if (ContinuousLoadAmmo.ReachableOnly.Value)
         {
+            var mags = new Il2CppSystem.Collections.Generic.List<Magazine>();
             // Only get top level container's items for quick load, non-recursive
             PlayerInventoryController.GetAcceptableItemsNonAlloc(
                 ReachableSlots,
-                _reachableMagazinesScratch,
+                mags,
                 (mag) => PlayerInventoryController.Examined(mag) && mag.Count != mag.MaxCount && mag.CheckCompatibility(ammo),
                 ContainerPredicate
             );
+            _reachableMagazinesScratch.AddRange(mags);
         }
         else
         {
@@ -187,13 +190,15 @@ public class LoadAmmoController : IDisposable
 
         if (ContinuousLoadAmmo.ReachableOnly.Value)
         {
+            var ammos = new Il2CppSystem.Collections.Generic.List<Ammo>();
             // Only get top level container's items for quick load, non-recursive
             PlayerInventoryController.GetAcceptableItemsNonAlloc(
                 ReachableSlots,
-                reachableAmmo,
+                ammos,
                 (ammo) => PlayerInventoryController.Examined(ammo) && ammo.Caliber == ammoCaliber,
                 ContainerPredicate
             );
+            reachableAmmo.AddRange(ammos);
         }
         else
         {
@@ -425,7 +430,7 @@ public class LoadAmmoController : IDisposable
                && PlayerInventoryController.Examined(item2);
     }
 
-    private void GetReachableItems<TItem>(List<TItem> preAllocatedList, Predicate<TItem> predicate = null) where TItem : Item
+    private void GetReachableItems<TItem>(System.Collections.Generic.List<TItem> preAllocatedList, Predicate<TItem> predicate = null) where TItem : Item
     {
         PlayerInventoryController.Inventory.Equipment.GetAcceptableItemsNonAlloc(
             ReachableSlots,
@@ -460,22 +465,22 @@ public class LoadAmmoController : IDisposable
         Dispose();
     }
 
-    private static EquipmentSlot[] ReachableSlots => ContinuousLoadAmmo.ReachableOnly.Value ? _reachableOnly : _reachableAll;
+    private static Il2CppStructArray<EquipmentSlot> ReachableSlots => ContinuousLoadAmmo.ReachableOnly.Value ? _reachableOnly : _reachableAll;
 
-    private static readonly EquipmentSlot[] _reachableOnly =
-    [
+    private static readonly Il2CppStructArray<EquipmentSlot> _reachableOnly = new[]
+    {
         EquipmentSlot.Pockets,
         EquipmentSlot.TacticalVest,
         EquipmentSlot.ArmBand,
         EquipmentSlot.SecuredContainer,
-    ];
+    };
 
-    private static readonly EquipmentSlot[] _reachableAll =
-    [
+    private static readonly Il2CppStructArray<EquipmentSlot> _reachableAll = new[]
+    {
         EquipmentSlot.Pockets,
         EquipmentSlot.TacticalVest,
         EquipmentSlot.ArmBand,
         EquipmentSlot.SecuredContainer,
         EquipmentSlot.Backpack,
-    ];
+    };
 }
