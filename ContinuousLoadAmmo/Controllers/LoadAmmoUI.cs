@@ -139,10 +139,14 @@ public class LoadAmmoUI
     public void Dispose()
     {
         Close();
-        _loadUITransform.gameObject.SetActive(false);
+        // The HUD can be destroyed before the player at the end of a raid
+        if (_loadUITransform != null)
+        {
+            _loadUITransform.gameObject.SetActive(false);
 #if DEBUG
-        Object.Destroy(_loadUITransform.gameObject);
+            Object.Destroy(_loadUITransform.gameObject);
 #endif
+        }
         if (_loadAmmoController is null) return;
 
         _loadAmmoController.OnStartLoading -= HandleStart;
