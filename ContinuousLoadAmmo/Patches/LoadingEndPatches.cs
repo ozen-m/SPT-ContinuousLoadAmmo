@@ -14,36 +14,51 @@ namespace ContinuousLoadAmmo.Patches;
 
 public class LoadingEndPatches
 {
-    public static event Action OnLoadingEnd;
+    /// <summary>
+    /// Raised when a load/unload process finishes, with the inventory controller that owns the process.
+    /// Bots run the same processes, so listeners compare it against their own controller.
+    /// </summary>
+    public static event Action<InventoryController> OnLoadingEnd;
 
     public static void Enable()
     {
         var harmony = new Harmony($"{nameof(ContinuousLoadAmmo)}.{nameof(LoadingEndPatches)})");
-        harmony.CreateClassProcessor(typeof(LoadingEndPatches), true).Patch();
+        harmony.CreateClassProcessor(typeof(LoadPatch), true).Patch();
+        harmony.CreateClassProcessor(typeof(UnloadPatch), true).Patch();
         L.Info($"Enabled patch {nameof(LoadingEndPatches)}");
     }
 
-    /// <summary>
-    /// Get all methods implementing <see cref="IMagazineLoadingProcess.Start"/> and patch those
-    /// </summary>
-    private static List<MethodBase> TargetMethods()
+    // One class per process type, __instance needs the declaring type of the target
+    private static class LoadPatch
     {
-        var methods = new List<MethodBase>
-        {
+        private static MethodBase TargetMethod() =>
             typeof(Player.PlayerInventoryController.LoadMagazineProcess).Method(
                 nameof(Player.PlayerInventoryController.LoadMagazineProcess.Start)
-            ),
-            typeof(Player.PlayerInventoryController.UnloadMagazineProcess).Method(
-                nameof(Player.PlayerInventoryController.UnloadMagazineProcess.Start)
-            ),
-        };
+            );
 
-        return methods;
+        public static void Postfix(
+            Player.PlayerInventoryController.LoadMagazineProcess __instance,
+            Il2CppSystem.Threading.Tasks.Task<IResult> __result
+        ) => NotifyWhenDone(__instance._inventoryController, __result);
     }
 
-    public static async void Postfix(Il2CppSystem.Threading.Tasks.Task<IResult> __result)
+    private static class UnloadPatch
     {
-        await __result.AsManaged();
-        OnLoadingEnd?.Invoke();
+        private static MethodBase TargetMethod() =>
+            typeof(Player.PlayerInventoryController.UnloadMagazineProcess).Method(
+                nameof(Player.PlayerInventoryController.UnloadMagazineProcess.Start)
+            );
+
+        public static void Postfix(
+            Player.PlayerInventoryController.UnloadMagazineProcess __instance,
+            Il2CppSystem.Threading.Tasks.Task<IResult> __result
+        ) => NotifyWhenDone(__instance._inventoryController, __result);
+    }
+
+    // The owner is read before the await, while the process is still current.
+    private static async void NotifyWhenDone(InventoryController owner, Il2CppSystem.Threading.Tasks.Task<IResult> result)
+    {
+        await result.AsManaged();
+        OnLoadingEnd?.Invoke(owner);
     }
 }

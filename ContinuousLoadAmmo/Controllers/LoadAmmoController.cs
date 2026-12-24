@@ -366,8 +366,14 @@ public class LoadAmmoController : IDisposable
         StopLoading();
     }
 
-    private void LoadingEnd()
+    private void LoadingEnd(InventoryController owner)
     {
+        // Only the local player's own process: a bot finishing a reload must not touch the local player's state.
+        if (owner == null || owner.Pointer != PlayerInventoryController.Pointer)
+        {
+            return;
+        }
+
         // Check for active MultiSelect or preset loader
         if (MultiSelectInterop.MultiSelectLoadSerializerIsActive || _magazinePresetLoader.PresetLoaderIsActive)
         {
